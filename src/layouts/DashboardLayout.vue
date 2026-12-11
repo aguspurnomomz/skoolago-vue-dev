@@ -16,8 +16,8 @@ const isSidebarOpen = ref(false)
 const pageTitle = computed(() => {
   const titles: Record<string, string> = {
     '/dashboard': 'Overview',
-    '/dashboard/teachers': 'Data Guru',
-    '/dashboard/students': 'Data Siswa',
+    '/dashboard/teachers': 'Manajemen Guru',
+    '/dashboard/students': 'Manajemen Siswa',
     '/dashboard/subjects': 'Mata Pelajaran',
     '/dashboard/timetables': 'Jadwal Pelajaran',
     '/dashboard/question-bank': 'Bank Soal',

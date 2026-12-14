@@ -1,5 +1,4 @@
-<script setup lang="ts">
-import { ref } from 'vue'
+<script>
 import { RouterLink } from 'vue-router'
 import { 
   ArrowLeftIcon, 
@@ -13,35 +12,55 @@ import forgotIllustration from '@/assets/binary-code-bro.png'
 
 const BACK_PATH = '/login'
 
-const email = ref('')
-const loading = ref(false)
-const sent = ref(false)
-const error = ref<string | null>(null)
+export default {
+  name: 'ForgotPasswordPage',
 
-async function handleResetRequest() {
-  loading.value = true
-  error.value = null
+  components: {
+    RouterLink,
+    ArrowLeftIcon,
+    CheckCircleIcon,
+    ExclamationCircleIcon,
+  },
 
-  try {
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.value, {
-      redirectTo: `${window.location.origin}/update-password`,
-    })
-    if (resetError) throw new Error(resetError.message)
-    sent.value = true
-  } catch (err: any) {
-    error.value = 'Gagal mengirim email: ' + (err.message || 'Terjadi kesalahan')
-  } finally {
-    loading.value = false
-  }
-}
+  data() {
+    return {
+      BACK_PATH,
+      logoBrand,
+      forgotIllustration,
+      email: '',
+      loading: false,
+      sent: false,
+      error: null,
+    }
+  },
 
-function onInput() {
-  if (error.value) error.value = null
-}
+  methods: {
+    async handleResetRequest() {
+      this.loading = true
+      this.error = null
 
-function resendEmail() {
-  sent.value = false
-  error.value = null
+      try {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(this.email, {
+          redirectTo: `${window.location.origin}/update-password`,
+        })
+        if (resetError) throw new Error(resetError.message)
+        this.sent = true
+      } catch (err) {
+        this.error = 'Gagal mengirim email: ' + (err.message || 'Terjadi kesalahan')
+      } finally {
+        this.loading = false
+      }
+    },
+
+    onInput() {
+      if (this.error) this.error = null
+    },
+
+    resendEmail() {
+      this.sent = false
+      this.error = null
+    },
+  },
 }
 </script>
 
@@ -165,7 +184,6 @@ function resendEmail() {
 </template>
 
 <style scoped>
-/* ========== PAGE ========== */
 .forgot-page {
   display: flex;
   min-height: 100vh;

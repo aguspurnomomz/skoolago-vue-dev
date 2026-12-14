@@ -1,5 +1,4 @@
-<script setup lang="ts">
-import { ref, computed } from 'vue'
+<script>
 import axios from 'axios'
 import { 
   ExclamationCircleIcon, 
@@ -14,76 +13,103 @@ import updateIllustration from '@/assets/rest-password-bro.png'
 
 const AFTER_UPDATE_PATH = '/'
 
-const newPassword = ref('')
-const confirmPassword = ref('')
-const showPassword = ref(false)
-const showConfirm = ref(false)
-const loading = ref(false)
-const error = ref<string | null>(null)
-const done = ref(false)
-const notified = ref(false)
+export default {
+  name: 'UpdatePasswordPage',
 
-const API_URL = import.meta.env.VITE_API_URL
+  components: {
+    ExclamationCircleIcon,
+    CheckCircleIcon,
+    EyeIcon,
+    EyeSlashIcon,
+  },
 
-// Computed properties untuk validasi form
-const passwordsMatch = computed(() => newPassword.value === confirmPassword.value)
-const showMismatch = computed(() => confirmPassword.value.length > 0 && !passwordsMatch.value)
-const canSubmit = computed(() => 
-  newPassword.value.length >= 6 && 
-  confirmPassword.value.length > 0 && 
-  passwordsMatch.value
-)
-
-function clearError() {
-  if (error.value) error.value = null
-}
-
-async function handleUpdate() {
-  if (!canSubmit.value) return
-  loading.value = true
-  error.value = null
-
-  const { data, error: updateError } = await supabase.auth.updateUser({
-    password: newPassword.value,
-  })
-
-  if (updateError) {
-    error.value = 'Gagal memperbarui password: ' + updateError.message
-    loading.value = false
-    return
-  }
-
-  let emailSent = false
-  try {
-    let token = (data as any)?.session?.access_token
-
-    if (!token) {
-      const sessionRes = await supabase.auth.getSession()
-      token =
-        sessionRes.data.session?.access_token ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('access_token') ||
-        ''
+  data() {
+    return {
+      AFTER_UPDATE_PATH,
+      logoBrand,
+      updateIllustration,
+      newPassword: '',
+      confirmPassword: '',
+      showPassword: false,
+      showConfirm: false,
+      loading: false,
+      error: null,
+      done: false,
+      notified: false,
+      apiUrl: import.meta.env.VITE_API_URL,
     }
+  },
 
-    if (token) {
-      await axios.post(
-        `${API_URL}/api/auth/notify-password-changed`,
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+  computed: {
+    // Computed properties untuk validasi form
+    passwordsMatch() {
+      return this.newPassword === this.confirmPassword
+    },
+    showMismatch() {
+      return this.confirmPassword.length > 0 && !this.passwordsMatch
+    },
+    canSubmit() {
+      return (
+        this.newPassword.length >= 6 &&
+        this.confirmPassword.length > 0 &&
+        this.passwordsMatch
       )
-      emailSent = true
-    }
-  } catch (err) {
-    console.error('Gagal mengirim trigger email notifikasi:', err)
-  }
+    },
+  },
 
-  notified.value = emailSent
-  await supabase.auth.signOut()
-  done.value = true
-  loading.value = false
+  methods: {
+    clearError() {
+      if (this.error) this.error = null
+    },
+
+    async handleUpdate() {
+      if (!this.canSubmit) return
+      this.loading = true
+      this.error = null
+
+      const { data, error: updateError } = await supabase.auth.updateUser({
+        password: this.newPassword,
+      })
+
+      if (updateError) {
+        this.error = 'Gagal memperbarui password: ' + updateError.message
+        this.loading = false
+        return
+      }
+
+      let emailSent = false
+      try {
+        let token = data?.session?.access_token
+
+        if (!token) {
+          const sessionRes = await supabase.auth.getSession()
+          token =
+            sessionRes.data.session?.access_token ||
+            localStorage.getItem('token') ||
+            localStorage.getItem('access_token') ||
+            ''
+        }
+
+        if (token) {
+          await axios.post(
+            `${this.apiUrl}/api/auth/notify-password-changed`,
+            {},
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          )
+          emailSent = true
+        }
+      } catch (err) {
+        console.error('Gagal mengirim trigger email notifikasi:', err)
+      }
+
+      this.notified = emailSent
+      await supabase.auth.signOut()
+      this.done = true
+      this.loading = false
+    },
+  },
 }
 </script>
 
@@ -116,7 +142,6 @@ async function handleUpdate() {
           class="brand-logo--mobile"
         />
 
-
         <div v-if="done" role="status" class="success-state">
           <span class="success-icon-wrapper">
             <CheckCircleIcon class="success-icon" aria-hidden="true" />
@@ -129,12 +154,10 @@ async function handleUpdate() {
             Silakan masuk kembali dengan kata sandi terbaru.
           </p>
 
-    
           <a :href="AFTER_UPDATE_PATH" class="submit-btn link-btn">
             Masuk sekarang
           </a>
         </div>
-
 
         <template v-else>
           <h1 class="title">Kata sandi baru</h1>

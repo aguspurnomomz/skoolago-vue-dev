@@ -26,6 +26,7 @@ import {
   ChatBubbleLeftRightIcon,
   MoonIcon,
   PhoneIcon,
+  MapPinIcon,
   RocketLaunchIcon,
   DocumentTextIcon,
   ShieldCheckIcon,
@@ -39,6 +40,7 @@ const LOGIN_PATH = '/pilih-portal'
 const BRAND_NAME = 'SkoolaGo'
 const CONTACT_EMAIL = 'support@skoolago.com'
 const CONTACT_PHONE = '+62 858-6444-3850'
+const ADDRESSES = 'Ngaglik, Sleman, Daerah Istimewa Yogyakarta'
 const THEME_KEY = 'skoolago-theme'
 
 const ASSETS = {
@@ -144,6 +146,7 @@ export default {
     ChatBubbleLeftRightIcon,
     MoonIcon,
     PhoneIcon,
+    MapPinIcon,
     RocketLaunchIcon,
     DocumentTextIcon,
     ShieldCheckIcon,
@@ -159,6 +162,7 @@ export default {
       BRAND_NAME,
       CONTACT_EMAIL,
       CONTACT_PHONE,
+      ADDRESSES,
       ASSETS,
       NAV_ITEMS,
       HERO_POINTS,
@@ -282,7 +286,7 @@ export default {
           </template>
 
           <div class="relative z-10 mx-auto max-w-6xl px-4 pb-80 pt-12 sm:px-6 sm:pb-96 lg:pb-40 lg:pt-20">
-            <div class="max-w-xl">
+            <div class="max-w-xl" data-aos="fade-left">
               <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-400">#GuruLebihFokus</p>
               <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-4xl lg:text-5xl">
                 Ringankan Administrasi Kelas, Tingkatkan Kualitas Mengajar
@@ -507,14 +511,18 @@ export default {
                 <PhoneIcon class="h-4 w-4" />
                 <span>{{ CONTACT_PHONE }}</span>
               </li>
+              <li class="flex items-center gap-2">
+                <MapPinIcon class="h-4 w-4" />
+                <span>{{ ADDRESSES }}</span>
+              </li>
             </ul>
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">Layanan</h3>
             <ul class="mt-4 space-y-2.5 text-sm text-emerald-100">
               <li><a href="#fitur" class="hover:text-white">Manajemen Kelas</a></li>
-              <li><a href="#fitur" class="hover:text-white">Analisis AI</a></li>
-              <li><a href="#fitur" class="hover:text-white">Perpustakaan E-Book</a></li>
+              <li><a href="#fitur" class="hover:text-white">Ujian CBT</a></li>
+              <li><a href="#fitur" class="hover:text-white">Jurnal Mengajar</a></li>
             </ul>
           </div>
           <div>

@@ -1,5 +1,6 @@
-<script setup lang="ts">
-import { useRouter } from 'vue-router'
+<script>
+import AOS from 'aos'
+import 'aos/dist/aos.css'
 import {
   ArrowRightIcon,
   AcademicCapIcon,
@@ -10,65 +11,77 @@ import {
 } from '@heroicons/vue/24/outline'
 import logoBrand from '@/assets/skoolago_typograph_brand.png'
 
-const router = useRouter()
+export default {
+  name: 'LoginView',
 
-interface Portal {
-  id: string
-  title: string
-  role: string
-  description: string
-  icon: any
-  path: string
-  disabled?: boolean
-}
+  components: {
+    ArrowRightIcon,
+    AcademicCapIcon,
+    UsersIcon,
+    BuildingLibraryIcon,
+    BuildingOffice2Icon,
+    ArrowLeftIcon,
+  },
 
-const portals: Portal[] = [
-  {
-    id: 'guru',
-    title: 'Portal Guru',
-    role: 'Pembelajaran',
-    description: 'Kelola kelas, akademik, siswa dan bank soal ujian.',
-    icon: AcademicCapIcon,
-    path: '/login/guru', 
-    disabled: false, 
+  data() {
+    return {
+      logoBrand,
+      portals: [
+        {
+          id: 'guru',
+          title: 'Portal Guru',
+          role: 'Pembelajaran',
+          description: 'Kelola kelas, akademik, siswa dan bank soal ujian.',
+          icon: 'AcademicCapIcon',
+          path: '/login/guru',
+          disabled: false,
+        },
+        {
+          id: 'siswa',
+          title: 'Portal Siswa',
+          role: 'Akademik Siswa',
+          description: 'Tugas, materi, absensi, nilai, rapor dan pengumuman.',
+          icon: 'UsersIcon',
+          path: '#',
+          disabled: true,
+        },
+        {
+          id: 'admin',
+          title: 'Admin Sekolah',
+          role: 'Operasional Sekolah',
+          description:
+            'Kelola akun, kesiswaan, kelas, mapel, jadwal pelajaran dan soal ujian',
+          icon: 'BuildingLibraryIcon',
+          path: '/login/admin-sekolah',
+          disabled: false,
+        },
+        {
+          id: 'yayasan',
+          title: 'Portal Yayasan',
+          role: 'Kendali Multi Sekolah',
+          description: 'Sekolah, kepegawaian, sarpras dan persetujuan.',
+          icon: 'BuildingOffice2Icon',
+          path: '#',
+          disabled: true,
+        },
+      ],
+    }
   },
-  {
-    id: 'siswa',
-    title: 'Portal Siswa',
-    role: 'Akademik Siswa',
-    description: 'Tugas, materi, absensi, nilai, rapor dan pengumuman.',
-    icon: UsersIcon,
-    path: '#',
-    disabled: true,
-  },
-  {
-    id: 'admin',
-    title: 'Admin Sekolah',
-    role: 'Operasional Sekolah',
-    description:
-      'Kelola akun, kesiswaan, kelas, mapel, jadwal pelajaran dan soal ujian',
-    icon: BuildingLibraryIcon,
-    path: '/login/admin-sekolah', 
-    disabled: false, 
-  },
-  {
-    id: 'yayasan',
-    title: 'Portal Yayasan',
-    role: 'Kendali Multi Sekolah',
-    description: 'Sekolah, kepegawaian, sarpras dan persetujuan.',
-    icon: BuildingOffice2Icon,
-    path: '#',
-    disabled: true,
-  },
-]
 
-function goBack() {
-  router.push('/')
-}
+  mounted() {
+    AOS.init({ duration: 800, once: false, offset: 50 })
+  },
 
-function goToPortal(portal: Portal) {
-  if (portal.disabled) return
-  router.push(portal.path)
+  methods: {
+    goBack() {
+      this.$router.push('/')
+    },
+
+    goToPortal(portal) {
+      if (portal.disabled) return
+      this.$router.push(portal.path)
+    },
+  },
 }
 </script>
 
@@ -83,9 +96,9 @@ function goToPortal(portal: Portal) {
     </div>
 
     <!-- Header -->
-    <div class="header">
-      <img :src="logoBrand" alt="SkoolaGo" class="brand-logo" />
-      <h1 class="title">
+    <div class="header" data-aos="fade-up">
+      <img :src="logoBrand" alt="SkoolaGo" class="brand-logo"  />
+      <h1 class="title" >
         Selamat Datang di <span class="text-emerald">Portal Pendidikan</span>
       </h1>
       <p class="subtitle">
@@ -95,7 +108,7 @@ function goToPortal(portal: Portal) {
     </div>
 
     <!-- Main Card -->
-    <div class="main-wrapper">
+    <div class="main-wrapper" data-aos="fade-right">
       <div class="card">
         <div class="card-header">
           <div>
@@ -107,7 +120,7 @@ function goToPortal(portal: Portal) {
           </div>
         </div>
 
-        <div class="grid">
+        <div class="grid" data-aos="fade-left">
           <div
             v-for="(portal, index) in portals"
             :key="portal.id"

@@ -168,6 +168,8 @@ export default {
         if (typeof this.onLoginSuccess === 'function') {
           this.onLoginSuccess(token, adminName)
         }
+
+        this.$router.push('/superadmin/dashboard')
       } catch (err) {
         const status = err?.response?.status
         const body = err?.response?.data

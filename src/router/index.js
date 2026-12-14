@@ -34,6 +34,12 @@ const router = createRouter({
       meta: { requiresGuest: true },
     },
     {
+      path: '/superadmin/dashboard',
+      name: 'superadmin-dashboard',
+      component: () => import('@/views/superadmin/SuperAdminDashboard.vue'),
+      meta: { requiresAuth: true, allowedRoles: ['superadmin'] },
+    },
+    {
       path: '/login/admin-sekolah',
       name: 'login-admin-sekolah',
       component: () => import('@/views/login/AdminSchoolLoginPage.vue'),
@@ -173,16 +179,44 @@ const router = createRouter({
         },
       ],
     },
-    { path: '/', redirect: '/dashboard' },
+    // { path: '/', redirect: '/dashboard' },
   ],
 })
 
+const isSuperAdminLoggedIn = () => {
+  const token = localStorage.getItem('superadmin_token')
+  if (!token) return false
+  const exp = Number(localStorage.getItem('superadmin_token_exp') || 0)
+  // sesuaikan jika exp kamu disimpan dalam ms / detik
+  if (exp && Date.now() > exp) {
+    localStorage.removeItem('superadmin_token')
+    localStorage.removeItem('superadmin_name')
+    localStorage.removeItem('superadmin_token_exp')
+    return false
+  }
+  return true
+}
+
 router.beforeEach(async (to) => {
+  // ===== Area superadmin: pakai token sendiri =====
+  if (to.path.startsWith('/superadmin')) {
+    const loggedIn = isSuperAdminLoggedIn()
+
+    if (to.meta.requiresAuth && !loggedIn) {
+      return { name: 'login-superadmin' }
+    }
+    if (to.meta.requiresGuest && loggedIn) {
+      return { name: 'superadmin-dashboard' }
+    }
+    return true
+  }
+
+  // ===== Area guru / admin sekolah: pakai auth store =====
   const auth = useAuthStore()
   if (auth.loading) await auth.init()
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { name: 'login' }
+    return { name: 'pilih-portal' }          // ganti dari 'login'
   }
 
   if (to.meta.requiresGuest && auth.isAuthenticated) {
@@ -191,11 +225,10 @@ router.beforeEach(async (to) => {
 
   if (to.meta.allowedRoles && auth.isAuthenticated) {
     if (!auth.role) await auth.checkRole()
-
     const allowed = to.meta.allowedRoles
     if (!auth.role || !allowed.includes(auth.role)) {
       await auth.logout()
-      return { name: 'login' }
+      return { name: 'pilih-portal' }       
     }
   }
 })

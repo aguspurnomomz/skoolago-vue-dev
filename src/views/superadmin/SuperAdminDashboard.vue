@@ -1,5 +1,5 @@
 <script>
-import { api } from '../../lib/axios'
+import { api } from '../../lib/axiosSuperadmin.ts'
 import teachpartnerIcon from '../../assets/logo-new-version.png'
 import SuperAdminEbooks from './SuperAdminEbooks.vue'
 import SuperAdminUsers from './SuperAdminUsers.vue'
@@ -214,15 +214,30 @@ export default {
       }
     },
 
-    handleLogoutClick() {
+    async handleLogoutClick() {
       const yakin = window.confirm(
         'Apakah Anda yakin ingin keluar dari akun Superadmin?'
       )
-      if (yakin) {
+      if (!yakin) return
+
+      const token = localStorage.getItem('superadmin_token')
+
+      try {
+        // cabut sesi di server; kalau gagal, logout lokal tetap jalan
+        await api.post('/api/superadmin/logout', null, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      } catch (err) {
+        console.warn('Logout server gagal, tetap logout lokal:', err)
+      } finally {
+        localStorage.removeItem('superadmin_token')
+        localStorage.removeItem('superadmin_name')
+        localStorage.removeItem('superadmin_token_exp')
+
         this.$emit('logout')
-        if (typeof this.onLogout === 'function') {
-          this.onLogout()
-        }
+        if (typeof this.onLogout === 'function') this.onLogout()
+
+        this.$router.replace({ name: 'login-superadmin' })
       }
     },
   },

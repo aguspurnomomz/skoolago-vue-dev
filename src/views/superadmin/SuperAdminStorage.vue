@@ -1,5 +1,5 @@
 <script>
-import { api } from '../../lib/axios'
+import { api } from '../../lib/axiosSuperadmin'
 import {
   ArrowPathIcon,
   ServerStackIcon,

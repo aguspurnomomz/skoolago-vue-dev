@@ -547,6 +547,5 @@ export default {
           </p>
         </div>
       </footer>
-
     </div>
 </template>

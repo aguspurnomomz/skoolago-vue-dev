@@ -1,5 +1,4 @@
-<script setup>
-import { ref, computed, watch } from 'vue'
+<script>
 import { Teleport } from 'vue'
 import { XMarkIcon, XCircleIcon, ArrowPathIcon } from '@heroicons/vue/24/outline'
 import api from '@/lib/api'
@@ -12,98 +11,135 @@ const CLASS_OPTIONS = {
 }
 const CLASS_TYPE_OPTIONS = ['Umum', 'Inklusi']
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  schoolJenjang: { type: String, default: 'SD' },
-  academicYears: { type: Array, default: () => [] },
-  academicYearsLoading: { type: Boolean, default: false },
-  onSchoolInactive: { type: Function, default: null }, // callback
-})
-
-const emit = defineEmits(['close', 'saved'])
-
 const getDefaultClassName = (jenjang) =>
   jenjang === 'SD' ? 'KELAS 1' : jenjang === 'SMP' ? 'KELAS 7' : 'KELAS 10'
 const getDefaultLevel = (jenjang) =>
   jenjang === 'SD' ? '1' : jenjang === 'SMP' ? '7' : '10'
 
-const academicYearId = ref('')
-const name = ref('')
-const isCustomName = ref(false)
-const level = ref('')
-const classType = ref('Umum')
-const isCustomType = ref(false)
-const submitting = ref(false)
-const error = ref('')
+export default {
+  name: 'ClassFormModal',
 
-const classNameOptions = computed(
-  () => CLASS_OPTIONS[props.schoolJenjang] ?? CLASS_OPTIONS.SMP
-)
+  components: {
+    Teleport,
+    XMarkIcon,
+    XCircleIcon,
+    ArrowPathIcon,
+  },
 
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) return
-    academicYearId.value = ''
-    name.value = getDefaultClassName(props.schoolJenjang)
-    level.value = getDefaultLevel(props.schoolJenjang)
-    classType.value = 'Umum'
-    isCustomName.value = false
-    isCustomType.value = false
-    error.value = ''
-    submitting.value = false
-  }
-)
+  props: {
+    open: { type: Boolean, default: false },
+    schoolJenjang: { type: String, default: 'SD' },
+    academicYears: { type: Array, default: () => [] },
+    academicYearsLoading: { type: Boolean, default: false },
+    onSchoolInactive: { type: Function, default: null }, // callback
+  },
 
-const toggleCustomName = () => {
-  isCustomName.value = !isCustomName.value
-  name.value = isCustomName.value ? '' : getDefaultClassName(props.schoolJenjang)
-}
+  emits: ['close', 'saved'],
 
-const toggleCustomType = () => {
-  isCustomType.value = !isCustomType.value
-  classType.value = isCustomType.value ? '' : 'Umum'
-}
+  data() {
+    return {
+      academicYearId: '',
+      name: '',
+      isCustomName: false,
+      level: '',
+      classType: 'Umum',
+      isCustomType: false,
+      submitting: false,
+      error: '',
 
-const onNameChange = () => {
-  const match = name.value.match(/\d+/)
-  if (match) level.value = match[0]
-}
-
-const handleClose = () => {
-  if (submitting.value) return
-  emit('close')
-}
-
-const handleSubmit = async () => {
-  if (!academicYearId.value) return (error.value = 'Pilih Tahun Akademik dulu.')
-  if (!name.value.trim()) return (error.value = 'Nama kelas wajib diisi.')
-  if (!level.value.trim()) return (error.value = 'Tingkatan level wajib diisi.')
-
-  submitting.value = true
-  error.value = ''
-
-  try {
-    await api.post('/api/school-admin/classes', {
-      name: name.value.trim(),
-      level: level.value.trim(),
-      class_type: classType.value,
-      academic_year_id: academicYearId.value,
-    })
-    emit('saved', { message: 'Data kelas berhasil ditambahkan!' })
-    emit('close')
-  } catch (err) {
-    const status = err?.response?.status
-    const msg = err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
-    if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
-      props.onSchoolInactive?.()
-      emit('close')
-    } else {
-      error.value = 'Gagal menambah kelas: ' + msg
+      // Expose konstanta ke template
+      CLASS_TYPE_OPTIONS,
     }
-  } finally {
-    submitting.value = false
-  }
+  },
+
+  computed: {
+    classNameOptions() {
+      return CLASS_OPTIONS[this.schoolJenjang] ?? CLASS_OPTIONS.SMP
+    },
+  },
+
+  watch: {
+    open: {
+      handler(isOpen) {
+        if (!isOpen) return
+        this.academicYearId = ''
+        this.name = getDefaultClassName(this.schoolJenjang)
+        this.level = getDefaultLevel(this.schoolJenjang)
+        this.classType = 'Umum'
+        this.isCustomName = false
+        this.isCustomType = false
+        this.error = ''
+        this.submitting = false
+      },
+    },
+  },
+
+  methods: {
+    toggleCustomName() {
+      this.isCustomName = !this.isCustomName
+      this.name = this.isCustomName
+        ? ''
+        : getDefaultClassName(this.schoolJenjang)
+    },
+
+    toggleCustomType() {
+      this.isCustomType = !this.isCustomType
+      this.classType = this.isCustomType ? '' : 'Umum'
+    },
+
+    onNameChange() {
+      const match = this.name.match(/\d+/)
+      if (match) this.level = match[0]
+    },
+
+    handleClose() {
+      if (this.submitting) return
+      this.$emit('close')
+    },
+
+    async handleSubmit() {
+      if (!this.academicYearId) {
+        this.error = 'Pilih Tahun Akademik dulu.'
+        return
+      }
+      if (!this.name.trim()) {
+        this.error = 'Nama kelas wajib diisi.'
+        return
+      }
+      if (!this.level.trim()) {
+        this.error = 'Tingkatan level wajib diisi.'
+        return
+      }
+
+      this.submitting = true
+      this.error = ''
+
+      try {
+        await api.post('/api/school-admin/classes', {
+          name: this.name.trim(),
+          level: this.level.trim(),
+          class_type: this.classType,
+          academic_year_id: this.academicYearId,
+        })
+        this.$emit('saved', { message: 'Data kelas berhasil ditambahkan!' })
+        this.$emit('close')
+      } catch (err) {
+        const status = err?.response?.status
+        const msg =
+          err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
+        if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
+          if (typeof this.onSchoolInactive === 'function') {
+            this.onSchoolInactive()
+          }
+          this.$emit('close')
+        } else {
+          this.error = 'Gagal menambah kelas: ' + msg
+        }
+      } finally {
+        this.submitting = false
+      }
+    },
+  },
 }
 </script>
 

@@ -1,13 +1,23 @@
-<script setup>
+<script>
 import { Square3Stack3DIcon, UsersIcon, TrashIcon } from '@heroicons/vue/24/outline'
 
-defineProps({
-  subClasses: { type: Array, default: () => [] },
-  startIndex: { type: Number, default: 0 },
-  loading: { type: Boolean, default: false },
-})
+export default {
+  name: 'SubClassTable',
 
-const emit = defineEmits(['delete'])
+  components: {
+    Square3Stack3DIcon,
+    UsersIcon,
+    TrashIcon,
+  },
+
+  props: {
+    subClasses: { type: Array, default: () => [] },
+    startIndex: { type: Number, default: 0 },
+    loading: { type: Boolean, default: false },
+  },
+
+  emits: ['delete'],
+}
 </script>
 
 <template>
@@ -65,7 +75,7 @@ const emit = defineEmits(['delete'])
           <td class="py-3 px-4 text-right">
             <div class="flex items-center justify-end gap-1">
               <button
-                @click="emit('delete', sub)"
+                @click="$emit('delete', sub)"
                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 transition-colors"
                 title="Hapus Sub Kelas"
                 aria-label="Hapus Sub Kelas"

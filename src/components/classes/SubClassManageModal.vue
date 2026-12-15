@@ -1,5 +1,4 @@
-<script setup>
-import { ref, watch } from 'vue'
+<script>
 import { Teleport } from 'vue'
 import {
   Square3Stack3DIcon,
@@ -12,115 +11,147 @@ import {
 } from '@heroicons/vue/24/outline'
 import api from '@/lib/api'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  classGroup: { type: Object, default: null },
-  onSchoolInactive: { type: Function, default: null },
-})
+export default {
+  name: 'SubClassManageModal',
 
-const emit = defineEmits(['close', 'changed'])
+  components: {
+    Teleport,
+    Square3Stack3DIcon,
+    XMarkIcon,
+    XCircleIcon,
+    ArrowPathIcon,
+    PlusIcon,
+    TrashIcon,
+    UsersIcon,
+  },
 
-const subClasses = ref([])
-const loading = ref(false)
-const submitting = ref(false)
-const error = ref('')
+  props: {
+    open: { type: Boolean, default: false },
+    classGroup: { type: Object, default: null },
+    onSchoolInactive: { type: Function, default: null },
+  },
 
-const name = ref('')
-const capacity = ref(0)
-const notes = ref('')
+  emits: ['close', 'changed'],
 
-const resetForm = () => {
-  name.value = ''
-  capacity.value = 0
-  notes.value = ''
-}
-
-const fetchSubClasses = async (classGroupId) => {
-  loading.value = true
-  error.value = ''
-  try {
-    const res = await api.get(`/api/school-admin/classes/${classGroupId}/sub-classes`)
-    subClasses.value = res.data?.sub_classes ?? []
-  } catch (err) {
-    subClasses.value = []
-    const status = err?.response?.status
-    const msg = err?.response?.data?.error || err?.message || 'Gagal memuat sub kelas.'
-    if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
-      props.onSchoolInactive?.()
-      emit('close')
-    } else {
-      error.value = msg
+  data() {
+    return {
+      subClasses: [],
+      loading: false,
+      submitting: false,
+      error: '',
+      name: '',
+      capacity: 0,
+      notes: '',
     }
-  } finally {
-    loading.value = false
-  }
-}
+  },
 
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen || !props.classGroup) return
-    resetForm()
-    error.value = ''
-    submitting.value = false
-    subClasses.value = []
-    fetchSubClasses(props.classGroup.id)
-  }
-)
+  watch: {
+    open: {
+      handler(isOpen) {
+        if (!isOpen || !this.classGroup) return
+        this.resetForm()
+        this.error = ''
+        this.submitting = false
+        this.subClasses = []
+        this.fetchSubClasses(this.classGroup.id)
+      },
+    },
+  },
 
-const handleClose = () => {
-  if (submitting.value) return
-  emit('close')
-}
+  methods: {
+    resetForm() {
+      this.name = ''
+      this.capacity = 0
+      this.notes = ''
+    },
 
-const handleSubmit = async () => {
-  if (!props.classGroup) return
-  if (!name.value.trim()) {
-    error.value = 'Nama sub kelas tidak boleh kosong.'
-    return
-  }
-  submitting.value = true
-  error.value = ''
-  try {
-    await api.post('/api/school-admin/sub-classes', {
-      class_group_id: props.classGroup.id,
-      name: name.value.trim(),
-      capacity: Number(capacity.value) || 0,
-      notes: notes.value.trim(),
-    })
-    resetForm()
-    await fetchSubClasses(props.classGroup.id)
-    emit('changed', { message: 'Sub kelas berhasil ditambahkan!' })
-  } catch (err) {
-    const status = err?.response?.status
-    const msg = err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
-    if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
-      props.onSchoolInactive?.()
-      emit('close')
-    } else {
-      error.value = 'Gagal menambah sub kelas: ' + msg
-    }
-  } finally {
-    submitting.value = false
-  }
-}
+    async fetchSubClasses(classGroupId) {
+      this.loading = true
+      this.error = ''
+      try {
+        const res = await api.get(`/api/school-admin/classes/${classGroupId}/sub-classes`)
+        this.subClasses = res.data?.sub_classes ?? []
+      } catch (err) {
+        this.subClasses = []
+        const status = err?.response?.status
+        const msg =
+          err?.response?.data?.error ||
+          err?.message ||
+          'Gagal memuat sub kelas.'
+        if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
+          if (typeof this.onSchoolInactive === 'function') {
+            this.onSchoolInactive()
+          }
+          this.$emit('close')
+        } else {
+          this.error = msg
+        }
+      } finally {
+        this.loading = false
+      }
+    },
 
-const handleDelete = async (sub) => {
-  if (!confirm(`Yakin ingin menghapus sub kelas "${sub.name}"?`)) return
-  try {
-    await api.delete(`/api/school-admin/sub-classes/${sub.id}`)
-    await fetchSubClasses(props.classGroup.id)
-    emit('changed', { message: 'Sub kelas berhasil dihapus!' })
-  } catch (err) {
-    const status = err?.response?.status
-    const msg = err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
-    if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
-      props.onSchoolInactive?.()
-      emit('close')
-    } else {
-      error.value = 'Gagal menghapus sub kelas: ' + msg
-    }
-  }
+    handleClose() {
+      if (this.submitting) return
+      this.$emit('close')
+    },
+
+    async handleSubmit() {
+      if (!this.classGroup) return
+      if (!this.name.trim()) {
+        this.error = 'Nama sub kelas tidak boleh kosong.'
+        return
+      }
+      this.submitting = true
+      this.error = ''
+      try {
+        await api.post('/api/school-admin/sub-classes', {
+          class_group_id: this.classGroup.id,
+          name: this.name.trim(),
+          capacity: Number(this.capacity) || 0,
+          notes: this.notes.trim(),
+        })
+        this.resetForm()
+        await this.fetchSubClasses(this.classGroup.id)
+        this.$emit('changed', { message: 'Sub kelas berhasil ditambahkan!' })
+      } catch (err) {
+        const status = err?.response?.status
+        const msg =
+          err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
+        if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
+          if (typeof this.onSchoolInactive === 'function') {
+            this.onSchoolInactive()
+          }
+          this.$emit('close')
+        } else {
+          this.error = 'Gagal menambah sub kelas: ' + msg
+        }
+      } finally {
+        this.submitting = false
+      }
+    },
+
+    async handleDelete(sub) {
+      if (!confirm(`Yakin ingin menghapus sub kelas "${sub.name}"?`)) return
+      try {
+        await api.delete(`/api/school-admin/sub-classes/${sub.id}`)
+        await this.fetchSubClasses(this.classGroup.id)
+        this.$emit('changed', { message: 'Sub kelas berhasil dihapus!' })
+      } catch (err) {
+        const status = err?.response?.status
+        const msg =
+          err?.response?.data?.error || err?.message || 'Terjadi kesalahan.'
+        if (status === 403 && msg.toLowerCase().includes('dinonaktifkan')) {
+          if (typeof this.onSchoolInactive === 'function') {
+            this.onSchoolInactive()
+          }
+          this.$emit('close')
+        } else {
+          this.error = 'Gagal menghapus sub kelas: ' + msg
+        }
+      }
+    },
+  },
 }
 </script>
 

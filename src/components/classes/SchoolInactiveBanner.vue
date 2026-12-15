@@ -1,5 +1,13 @@
-<script setup>
+<script>
 import { ExclamationCircleIcon } from '@heroicons/vue/24/outline'
+
+export default {
+  name: 'SchoolInactiveBanner',
+
+  components: {
+    ExclamationCircleIcon,
+  },
+}
 </script>
 
 <template>

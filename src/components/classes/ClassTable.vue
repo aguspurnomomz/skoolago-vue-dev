@@ -1,17 +1,27 @@
-<script setup>
+<script>
 import {
   Square3Stack3DIcon,
   TrashIcon,
   UsersIcon,
 } from '@heroicons/vue/24/outline'
 
-defineProps({
-  classes: { type: Array, default: () => [] },
-  startIndex: { type: Number, default: 0 },
-  loading: { type: Boolean, default: false },
-})
+export default {
+  name: 'ClassTable',
 
-const emit = defineEmits(['manage-sub-classes', 'delete'])
+  components: {
+    Square3Stack3DIcon,
+    TrashIcon,
+    UsersIcon,
+  },
+
+  props: {
+    classes: { type: Array, default: () => [] },
+    startIndex: { type: Number, default: 0 },
+    loading: { type: Boolean, default: false },
+  },
+
+  emits: ['manage-sub-classes', 'delete'],
+}
 </script>
 
 <template>
@@ -51,7 +61,7 @@ const emit = defineEmits(['manage-sub-classes', 'delete'])
           <td class="py-3 px-4 text-right">
             <div class="flex items-center justify-end gap-1">
               <button
-                @click="emit('manage-sub-classes', cls)"
+                @click="$emit('manage-sub-classes', cls)"
                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-blue-500 hover:bg-blue-50 transition-colors"
                 title="Kelola Sub Kelas"
                 aria-label="Kelola Sub Kelas"
@@ -59,7 +69,7 @@ const emit = defineEmits(['manage-sub-classes', 'delete'])
                 <Square3Stack3DIcon class="w-4 h-4" />
               </button>
               <button
-                @click="emit('delete', cls)"
+                @click="$emit('delete', cls)"
                 class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 transition-colors"
                 title="Hapus Kelas"
                 aria-label="Hapus Kelas"

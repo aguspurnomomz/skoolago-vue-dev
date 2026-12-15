@@ -1,10 +1,9 @@
-<script setup lang="ts">
-import { ref } from 'vue'
+<script>
 import { RouterLink } from 'vue-router'
-import { 
-  EyeIcon, 
-  EyeSlashIcon, 
-  ExclamationCircleIcon 
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  ExclamationCircleIcon,
 } from '@heroicons/vue/24/outline'
 import { supabase } from '@/lib/supabase'
 // import CrispChat from '@/components/CrispChat.vue' // Sesuaikan path jika CrispChat sudah siap
@@ -14,58 +13,78 @@ import guruIllustration from '@/assets/computer-login-bro.png'
 
 const FORGOT_PASSWORD_PATH = '/forgot-password'
 
-const email = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const loading = ref(false)
-const agreed = ref(false)
-const loginError = ref<string | null>(null)
+export default {
+  name: 'GuruLoginPage',
 
-function clearError() {
-  if (loginError.value) loginError.value = null
-}
+  components: {
+    RouterLink,
+    EyeIcon,
+    EyeSlashIcon,
+    ExclamationCircleIcon,
+  },
 
-async function handleEmailLogin() {
-  if (!agreed.value) return
-  loading.value = true
-  loginError.value = null
-
-  try {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.value,
-      password: password.value,
-    })
-    if (error) throw new Error(error.message)
-    // Redirect ditangani oleh App.vue via onAuthStateChange dan check-role
-  } catch (err: any) {
-    if (err.message === 'Invalid login credentials') {
-      loginError.value = 'Email atau kata sandi salah. Silakan coba lagi.'
-    } else {
-      loginError.value = err.message || 'Terjadi kesalahan'
+  data() {
+    return {
+      FORGOT_PASSWORD_PATH,
+      logoBrand,
+      guruIllustration,
+      email: '',
+      password: '',
+      showPassword: false,
+      loading: false,
+      agreed: false,
+      loginError: null,
     }
-  } finally {
-    loading.value = false
-  }
-}
+  },
 
-async function handleGoogleLogin() {
-  if (!agreed.value) return
-  loginError.value = null
-
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${window.location.origin}/`,
-      queryParams: {
-        access_type: 'offline',
-        prompt: 'consent',
-      },
+  methods: {
+    clearError() {
+      if (this.loginError) this.loginError = null
     },
-  })
 
-  if (error) {
-    loginError.value = 'Gagal login dengan Google: ' + error.message
-  }
+    async handleEmailLogin() {
+      if (!this.agreed) return
+      this.loading = true
+      this.loginError = null
+
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: this.email,
+          password: this.password,
+        })
+        if (error) throw new Error(error.message)
+        // Redirect ditangani oleh App.vue via onAuthStateChange dan check-role
+      } catch (err) {
+        if (err.message === 'Invalid login credentials') {
+          this.loginError = 'Email atau kata sandi salah. Silakan coba lagi.'
+        } else {
+          this.loginError = err.message || 'Terjadi kesalahan'
+        }
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async handleGoogleLogin() {
+      if (!this.agreed) return
+      this.loginError = null
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      })
+
+      if (error) {
+        this.loginError = 'Gagal login dengan Google: ' + error.message
+      }
+    },
+  },
 }
 </script>
 
@@ -202,7 +221,6 @@ async function handleGoogleLogin() {
           class="google-btn"
           @click="handleGoogleLogin"
         >
-          <!-- Google SVG Icon -->
           <svg viewBox="0 0 24 24" class="google-icon" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z" />
             <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.88-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.26v3.09A12 12 0 0 0 12 24z" />
@@ -212,9 +230,8 @@ async function handleGoogleLogin() {
           Masuk dengan Google
         </button>
 
-        <!-- Back Link -->
         <div class="back-row">
-          <RouterLink to="/" class="back-link">
+          <RouterLink to="/pilih-portal" class="back-link">
             ← Kembali
           </RouterLink>
         </div>
@@ -258,7 +275,7 @@ async function handleGoogleLogin() {
 }
 @media (min-width: 768px) {
   .login-card {
-    min-height: 660px; /* Sedikit lebih tinggi dari admin karena ada tombol Google */
+    min-height: 660px;
     grid-template-columns: 1.05fr 1fr;
   }
 }
@@ -604,7 +621,6 @@ async function handleGoogleLogin() {
   color: #059669;
 }
 
-/* Utility */
 .sr-only {
   position: absolute;
   width: 1px;

@@ -1,21 +1,28 @@
-<script setup lang="ts">
-defineProps<{
-  pageTitle: string | null
-  userEmail?: string | null
-}>()
+<script>
+export default {
+  name: 'Header',
 
-const emit = defineEmits<{
-  (e: 'toggle-sidebar'): void
-  (e: 'logout'): void
-}>()
+  props: {
+    pageTitle: {
+      type: String,
+      default: null,
+    },
+    userEmail: {
+      type: String,
+      default: null,
+    },
+  },
+
+  emits: ['toggle-sidebar', 'logout'],
+}
 </script>
 
 <template>
   <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 lg:px-8 shrink-0">
     <!-- Kiri: Toggle & Judul -->
     <div class="flex items-center gap-4">
-      <button 
-        @click="emit('toggle-sidebar')"
+      <button
+        @click="$emit('toggle-sidebar')"
         class="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 focus:outline-none"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -28,8 +35,8 @@ const emit = defineEmits<{
     <!-- Kanan: User Info & Logout -->
     <div class="flex items-center gap-4">
       <span class="hidden sm:block text-sm text-gray-600">{{ userEmail }}</span>
-      <button 
-        @click="emit('logout')"
+      <button
+        @click="$emit('logout')"
         class="px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
       >
         Keluar

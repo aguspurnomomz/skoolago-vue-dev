@@ -1,64 +1,78 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-
-import { 
-  EyeIcon, 
-  EyeSlashIcon, 
-  ExclamationCircleIcon 
+<script>
+import { RouterLink } from 'vue-router'
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  ExclamationCircleIcon,
 } from '@heroicons/vue/24/outline'
-import { supabase } from '@/lib/supabase' 
-// import CrispChat from '@/components/CrispChat.vue' 
-
+import { supabase } from '@/lib/supabase'
 import logoBrand from '@/assets/logo-new-version.png'
 import adminIllustration from '@/assets/computer-login-bro.png'
 
 const FORGOT_PASSWORD_PATH = '/forgot-password'
 
-const router = useRouter()
+export default {
+  name: 'AdminSchoolLoginPage',
 
-const email = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const loading = ref(false)
-const agreed = ref(false)
-const loginError = ref<string | null>(null)
+  components: {
+    RouterLink,
+    EyeIcon,
+    EyeSlashIcon,
+    ExclamationCircleIcon,
+  },
 
-async function handleEmailLogin() {
-  if (!agreed.value) return
-  loading.value = true
-  loginError.value = null
-
-  try {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.value,
-      password: password.value,
-    })
-    if (error) throw new Error(error.message)
-    
-    // Redirect ke dashboard setelah login sukses
-    router.push('/dashboard')
-  } catch (err: any) {
-    if (err.message === 'Invalid login credentials') {
-      loginError.value = 'Email atau kata sandi salah. Silakan coba lagi.'
-    } else {
-      loginError.value = err.message || 'Terjadi kesalahan'
+  data() {
+    return {
+      FORGOT_PASSWORD_PATH,
+      logoBrand,
+      adminIllustration,
+      email: '',
+      password: '',
+      showPassword: false,
+      loading: false,
+      agreed: false,
+      loginError: null,
     }
-  } finally {
-    loading.value = false
-  }
-}
+  },
 
-// Auto-clear error saat user mengetik
-function onInput() {
-  if (loginError.value) loginError.value = null
+  methods: {
+    async handleEmailLogin() {
+      if (!this.agreed) return
+      this.loading = true
+      this.loginError = null
+
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: this.email,
+          password: this.password,
+        })
+        if (error) throw new Error(error.message)
+
+        // Redirect ke dashboard setelah login sukses
+        this.$router.push('/dashboard')
+      } catch (err) {
+        if (err.message === 'Invalid login credentials') {
+          this.loginError = 'Email atau kata sandi salah. Silakan coba lagi.'
+        } else {
+          this.loginError = err.message || 'Terjadi kesalahan'
+        }
+      } finally {
+        this.loading = false
+      }
+    },
+
+    // Auto-clear error saat user mengetik
+    onInput() {
+      if (this.loginError) this.loginError = null
+    },
+  },
 }
 </script>
 
 <template>
   <div class="login-page">
     <!-- PERBAIKAN: CrispChat di-import dan digunakan -->
-    <CrispChat />
+    <!-- <CrispChat /> -->
 
     <div class="login-card">
       <!-- ====== PANEL KIRI ====== -->
@@ -96,7 +110,6 @@ function onInput() {
         <p class="subtitle">
           Gunakan email admin yang diberikan oleh administrator sistem.
         </p>
-
 
         <div v-if="loginError" role="alert" class="error-box">
           <ExclamationCircleIcon class="error-icon" aria-hidden="true" />
@@ -211,8 +224,7 @@ function onInput() {
         </div>
 
         <div class="back-row">
-          <!-- PERBAIKAN: Arahkan ke root "/" atau route pilih-portal yang valid -->
-          <RouterLink to="/" class="back-link">← Kembali</RouterLink>
+          <RouterLink to="/pilih-portal" class="back-link">← Kembali</RouterLink>
         </div>
       </div>
     </div>
@@ -471,7 +483,6 @@ function onInput() {
   text-decoration: underline;
 }
 
-/* ========== TERMS ========== */
 .terms-row {
   display: flex;
   align-items: flex-start;
@@ -547,7 +558,6 @@ function onInput() {
   }
 }
 
-/* ========== FOOTER ========== */
 .info-divider {
   margin-top: 1.5rem;
   padding-top: 1rem;
@@ -580,7 +590,6 @@ function onInput() {
   color: #059669;
 }
 
-/* Utility */
 .sr-only {
   position: absolute;
   width: 1px;

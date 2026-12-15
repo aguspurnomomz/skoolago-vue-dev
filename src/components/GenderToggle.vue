@@ -1,21 +1,33 @@
-<script setup>
-import { computed } from 'vue'
+<script>
+export default {
+  name: 'GenderToggle',
 
-const props = defineProps({
-  modelValue: { type: String, default: '' },
-  disabled: { type: Boolean, default: false },
-  labels: {
-    type: Object,
-    default: () => ({ L: 'L', P: 'P' }),
+  props: {
+    modelValue: { type: String, default: '' },
+    disabled: { type: Boolean, default: false },
+    labels: {
+      type: Object,
+      default: () => ({ L: 'L', P: 'P' }),
+    },
   },
-})
 
-const emit = defineEmits(['update:modelValue'])
+  emits: ['update:modelValue'],
 
-const setValue = (val) => emit('update:modelValue', val)
+  computed: {
+    labelL() {
+      return this.labels?.L ?? 'L'
+    },
+    labelP() {
+      return this.labels?.P ?? 'P'
+    },
+  },
 
-const labelL = computed(() => props.labels?.L ?? 'L')
-const labelP = computed(() => props.labels?.P ?? 'P')
+  methods: {
+    setValue(val) {
+      this.$emit('update:modelValue', val)
+    },
+  },
+}
 </script>
 
 <template>

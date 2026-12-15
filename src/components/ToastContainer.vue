@@ -1,4 +1,4 @@
-<script setup>
+<script>
 import { Teleport } from 'vue'
 import {
   CheckCircleIcon,
@@ -8,9 +8,7 @@ import {
 } from '@heroicons/vue/24/outline'
 import { useToast } from '@/composables/useToast'
 
-const { toasts, remove } = useToast()
-
-const styleMap = {
+const STYLE_MAP = {
   success: {
     wrapper: 'border-emerald-200 bg-emerald-50 text-emerald-900',
     icon: 'text-green-600',
@@ -25,6 +23,31 @@ const styleMap = {
     wrapper: 'border-blue-200 bg-blue-50 text-blue-900',
     icon: 'text-blue-600',
     Icon: InformationCircleIcon,
+  },
+}
+
+export default {
+  name: 'ToastContainer',
+
+  components: {
+    Teleport,
+    XMarkIcon,
+    CheckCircleIcon,
+    XCircleIcon,
+    InformationCircleIcon,
+  },
+
+  setup() {
+    // useToast() adalah composable — dipanggil di setup(), lalu hasilnya
+    // di-expose ke `this.toasts` dan `this.remove` (dan tersedia di template).
+    const { toasts, remove } = useToast()
+    return { toasts, remove }
+  },
+
+  data() {
+    return {
+      styleMap: STYLE_MAP,
+    }
   },
 }
 </script>

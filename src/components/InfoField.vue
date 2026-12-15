@@ -1,20 +1,29 @@
-<script setup>
-import { computed } from 'vue'
+<script>
+export default {
+  name: 'InfoField',
 
-const props = defineProps({
-  icon: { type: [Object, Function], required: true },
-  label: { type: String, required: true },
-  value: { type: [String, Number], default: null },
-  href: { type: String, default: null },
-  linkText: { type: String, default: null }, // override text link (mis. "Lihat Laman")
-  external: { type: Boolean, default: true },
-})
+  props: {
+    icon: { type: [Object, Function], required: true },
+    label: { type: String, required: true },
+    value: { type: [String, Number], default: null },
+    href: { type: String, default: null },
+    linkText: { type: String, default: null }, 
+    external: { type: Boolean, default: true },
+  },
 
-const hasValue = computed(() => {
-  return props.value !== null && props.value !== undefined && String(props.value).trim() !== ''
-})
-
-const finalHref = computed(() => props.href || null)
+  computed: {
+    hasValue() {
+      return (
+        this.value !== null &&
+        this.value !== undefined &&
+        String(this.value).trim() !== ''
+      )
+    },
+    finalHref() {
+      return this.href || null
+    },
+  },
+}
 </script>
 
 <template>

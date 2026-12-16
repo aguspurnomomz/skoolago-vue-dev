@@ -1,6 +1,7 @@
 <script>
 import { mapStores } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
+import { useTheme } from '@/composables/useTheme'
 import ToastContainer from '@/components/ToastContainer.vue'
 
 export default {
@@ -23,6 +24,8 @@ export default {
   },
 
   async mounted() {
+    useTheme()
+    
     if (this.authStore.loading) {
       await this.authStore.init()
     }

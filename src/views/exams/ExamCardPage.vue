@@ -1,5 +1,5 @@
 <script>
-import { QrcodeVue } from 'qrcode.vue'
+import QrcodeVue from 'qrcode.vue'
 import { getExamCards, listExamRooms } from '@/services/examRoomService'
 import { useAuthStore } from '@/stores/auth'
 

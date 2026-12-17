@@ -266,7 +266,7 @@ export default {
       this.$router.push('/exam-create')
     },
     goToEdit(exam) {
-      this.$router.push(`/school-admin/dashboard/exams/${exam.id}/edit`)
+      this.$router.push(`/exams/${exam.id}/edit`)
     },
     goToDetail(exam) {
       this.$router.push(`/exam-list/${exam.id}`)

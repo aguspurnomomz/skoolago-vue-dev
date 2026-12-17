@@ -45,6 +45,27 @@ const router = createRouter({
       component: () => import('@/views/login/AdminSchoolLoginPage.vue'),
       meta: { requiresGuest: true },
     },
+    // ===== PUBLIC EXAM ROUTES =====
+    {
+      path: '/exam',
+      name: 'personal-exam',
+      component: () => import('@/views/personal-exam/TakePersonalExamPage.vue'),
+    },
+    {
+      path: '/school-exam',                
+      name: 'school-exam',                  
+      component: () => import('@/views/school-exam/TakeSchoolExamPage.vue'),
+    },
+    {
+      path: '/exam-take',
+      name: 'school-exam-take',
+      component: () => import('@/views/school-exam/TakeSchoolExamPage.vue'),
+    },
+    {
+      path: '/take-exam',
+      name: 'take-exam',
+      component: () => import('@/views/school-exam/TakeExamPage.vue'),
+    },
     {
       path: '/dashboard',
       component: () => import('@/layouts/DashboardLayout.vue'),
@@ -148,11 +169,72 @@ const router = createRouter({
           component: () => import('@/views/exams/CreateExamPage.vue'),
           meta: { allowedRoles: ['school_admin','teacher'] },
         },
+       // Di dalam children dari /dashboard, SETELAH route 'exam-schedules'
         {
           path: '/exam-schedules',
-          name: 'ExamSchedules',
-          component: () => import('@/views/exams/ExamSchedulePage.vue'),
-          meta: { allowedRoles: ['school_admin','teacher'] },
+          children: [
+            {
+              path: '',
+              name: 'ExamSchedules',
+              component: () => import('@/views/exams/ExamSchedulePage.vue'),
+              meta: { allowedRoles: ['school_admin','teacher'] },
+            },
+            {
+              path: ':scheduleId',
+              name: 'ExamScheduleDetail',
+              component: () => import('@/views/exams/ExamScheduleDetailPage.vue'),
+              meta: { allowedRoles: ['school_admin','teacher'] },
+            },
+            {
+              path: ':scheduleId/monitor',
+              name: 'ExamMonitor',
+              component: () => import('@/views/exams/ExamMonitorPage.vue'),
+              meta: { allowedRoles: ['school_admin','teacher'] },
+            },
+            {
+              path: ':scheduleId/grades',
+              name: 'ExamGrades',
+              component: () => import('@/views/exams/ExamGradesPage.vue'),
+              meta: { allowedRoles: ['school_admin','teacher'] },
+            },
+            {
+              path: ':scheduleId/submissions/:submissionId',
+              name: 'ExamSubmissionDetail',
+              component: () => import('@/views/exams/ExamSubmissionDetailPage.vue'),
+              meta: { allowedRoles: ['school_admin','teacher'] },
+            },
+            // Sub-routes yang dipanggil dari detail page:
+            // {
+            //   path: ':scheduleId/edit',
+            //   name: 'ExamScheduleEdit',
+            //   component: () => import('@/views/exams/ExamScheduleEditPage.vue'), // jika ada
+            //   meta: { allowedRoles: ['school_admin','teacher'] },
+            // },
+            // {
+            //   path: ':scheduleId/monitor',
+            //   name: 'ExamScheduleMonitor',
+            //   component: () => import('@/views/exams/ExamScheduleMonitorPage.vue'), // jika ada
+            //   meta: { allowedRoles: ['school_admin','teacher'] },
+            // },
+            // {
+            //   path: ':scheduleId/placement',
+            //   name: 'ExamSchedulePlacement',
+            //   component: () => import('@/views/exams/ExamSchedulePlacementPage.vue'), // jika ada
+            //   meta: { allowedRoles: ['school_admin','teacher'] },
+            // },
+            // {
+            //   path: ':scheduleId/cards',
+            //   name: 'ExamScheduleCards',
+            //   component: () => import('@/views/exams/ExamScheduleCardsPage.vue'), // jika ada
+            //   meta: { allowedRoles: ['school_admin','teacher'] },
+            // },
+            // {
+            //   path: ':scheduleId/grades',
+            //   name: 'ExamScheduleGrades',
+            //   component: () => import('@/views/exams/ExamScheduleGradesPage.vue'), // jika ada
+            //   meta: { allowedRoles: ['school_admin','teacher'] },
+            // },
+          ],
         },
         {
           path: '/examschedulescreate',
@@ -160,8 +242,26 @@ const router = createRouter({
           component: () => import('@/views/exams/CreateExamSchedulePage.vue'),
           meta: { allowedRoles: ['school_admin','teacher'] },
         },
+        {
+          path: '/exam-rooms',
+          name: 'ExamRooms',
+          component: () => import('@/views/exams/ExamRoomManagementPage.vue'),
+          meta: { allowedRoles: ['school_admin'] },
+        },
+        {
+          path: '/exam-schedules/:scheduleId/placement',
+          name: 'ExamSchedulePlacement',
+          component: () => import('@/views/exams/ExamRoomPlacementPage.vue'),
+          meta: { allowedRoles: ['school_admin'] },
+        },
+        {
+          path: '/exam-schedules/:scheduleId/cards',
+          name: 'ExamScheduleCards',
+          component: () => import('@/views/exams/ExamCardPage.vue'),
+          meta: { allowedRoles: ['school_admin'] },
+        },
      
-        // Placeholder routes untuk menu sidebar
+        // Placeholder routes untuk menu sidebar 
         {
           path: 'question-bank',
           name: 'question-bank',
@@ -177,6 +277,7 @@ const router = createRouter({
           name: 'ebooks',
           component: () => import('@/views/PlaceholderView.vue'),
         },
+
       ],
     },
     // { path: '/', redirect: '/dashboard' },
@@ -208,6 +309,15 @@ router.beforeEach(async (to) => {
     if (to.meta.requiresGuest && loggedIn) {
       return { name: 'superadmin-dashboard' }
     }
+    return true
+  }
+
+  if (
+    to.name === 'personal-exam' ||
+    to.name === 'school-exam' ||  
+    to.name === 'school-exam-take' ||
+    to.name === 'take-exam'
+  ) {
     return true
   }
 

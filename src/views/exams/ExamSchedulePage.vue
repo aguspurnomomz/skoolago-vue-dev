@@ -309,10 +309,10 @@ export default {
         :open-menu-id="openMenuId"
         @toggle-menu="toggleMenu"
         @close-menu="closeMenu"
-        @monitor="router.push(`/school-admin/dashboard/exam-schedules/${s.id}/monitor`)"
-        @detail="router.push(`/school-admin/dashboard/exam-schedules/${s.id}`)"
-        @edit="router.push(`/school-admin/dashboard/exam-schedules/${s.id}/edit`)"
-        @grades="router.push(`/school-admin/dashboard/exam-schedules/${s.id}/grades`)"
+        @monitor="router.push(`/exam-schedules/${s.id}/monitor`)"
+        @detail="router.push(`/exam-schedules/${s.id}`)"
+        @edit="router.push(`/exam-schedules/${s.id}/edit`)"
+        @grades="router.push(`/exam-schedules/${s.id}/grades`)"
         @cancel="openCancelModal(s)"
       />
     </div>
